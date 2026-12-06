@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>How the Doomsday Algorithm works</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #242a24;
+      background: #f5f2eb;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 36px 18px;
+      background:
+        radial-gradient(ellipse at 12% 10%, rgba(201, 218, 183, .44), transparent 34%),
+        radial-gradient(ellipse at 90% 95%, rgba(238, 205, 157, .35), transparent 36%),
+        #f5f2eb;
+    }
+
+    main {
+      width: min(100%, 900px);
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid rgba(36, 42, 36, .12);
+      border-radius: 24px;
+      background: rgba(255, 254, 250, .9);
+      box-shadow: 0 24px 70px rgba(43, 48, 37, .1);
+      animation: enter .6s cubic-bezier(.2, .75, .3, 1) both;
+    }
+
+    a { color: #40573a; }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 30px;
+      font-size: .9rem;
+      font-weight: 650;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #607758;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.3rem, 8vw, 3.6rem);
+      letter-spacing: -.055em;
+      line-height: 1.05;
+    }
+
+    .intro {
+      max-width: 680px;
+      margin: 16px 0 32px;
+      color: #666b60;
+      line-height: 1.7;
+    }
+
+    section { margin-top: 34px; }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.55rem, 4vw, 2rem);
+      letter-spacing: -.03em;
+    }
+
+    p, li {
+      color: #60665a;
+      line-height: 1.7;
+    }
+
+    .formula-intro {
+      max-width: 720px;
+      margin: 0 0 18px;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .formula-card {
+      padding: 22px;
+      border: 1px solid #e1e2d9;
+      border-radius: 16px;
+      background: #f7f7f1;
+    }
+
+    .formula-step {
+      margin: 0 0 8px;
+      color: #607758;
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .formula-card h3 {
+      margin: 0;
+      color: #30392e;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 500;
+    }
+
+    .formula-card p:not(.formula-step) {
+      margin: 10px 0 0;
+      font-size: .9rem;
+    }
+
+    .equation {
+      display: block;
+      max-width: 100%;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #fff;
+      color: #40573a;
+      font: 600 clamp(.76rem, 1.8vw, .95rem)/1.5 Consolas, "Courier New", monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .weekday-key, .leap-note {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: .85rem;
+    }
+
+    .weekday-key {
+      background: #eef1e8;
+      color: #40573a;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .leap-note { background: #f5f0e5; }
+    .leap-note p { margin: 0; }
+
+    .plain-language {
+      padding: 22px;
+      border: 1px solid rgba(64, 87, 58, .14);
+      border-radius: 16px;
+      background: #eef1e8;
+    }
+
+    .plain-language h2 { margin-bottom: 8px; }
+
+    .plain-language-intro {
+      max-width: 700px;
+      margin: 0 0 16px;
+    }
+
+    .plain-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .plain-step {
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .76);
+    }
+
+    .plain-step strong {
+      display: block;
+      margin-bottom: 5px;
+      color: #40573a;
+    }
+
+    .plain-step p {
+      margin: 0;
+      font-size: .88rem;
+    }
+
+    .plain-example {
+      margin: 14px 0 0;
+      color: #40573a;
+      font-size: .9rem;
+      font-weight: 650;
+    }
+
+    ol { padding-left: 24px; }
+    li + li { margin-top: 8px; }
+
+    .example {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: #eef1e8;
+    }
+
+    .example p { margin: 0; }
+
+    .code-card {
+      overflow: hidden;
+      margin-top: 18px;
+      border: 1px solid #e1e2d9;
+      border-radius: 14px;
+      background: #202820;
+    }
+
+    .code-title {
+      margin: 0;
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, .12);
+      color: #dce8d4;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    pre {
+      overflow-x: auto;
+      margin: 0;
+      padding: 20px;
+      color: #f0f3eb;
+      font: .84rem/1.65 Consolas, "Courier New", monospace;
+      tab-size: 2;
+    }
+
+    footer {
+      margin-top: 38px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(36, 42, 36, .12);
+      color: #85877e;
+      font-size: .82rem;
+      text-align: center;
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 620px) {
+      .formula-grid, .plain-steps { grid-template-columns: 1fr; }
+      .formula-card { padding: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back-link" href="index.html">← Back to the date finder</a>
+    <p class="eyebrow">The idea behind the calendar magic</p>
+    <h1>How the Doomsday Algorithm works</h1>
+    <p class="intro">Conway’s Doomsday Algorithm finds a weekday by first finding one special weekday for the year, then counting forward or backward from a nearby date that is known to fall on it.</p>
+
+    <section aria-labelledby="formal-heading">
+      <h2 id="formal-heading">Formal explanation</h2>
+      <p class="formula-intro">The algorithm uses modular arithmetic to reduce a date to a weekday number. Follow the two stages below: find the year’s anchor weekday, then offset from a known date in the target month.</p>
+      <div class="formula-grid">
+        <article class="formula-card">
+          <p class="formula-step">Stage 1 · Year anchor</p>
+          <h3>Find the year’s Doomsday</h3>
+          <p>Let <em>C</em> be the century and <em>y</em> the year’s last two digits.</p>
+          <code class="equation">Century anchor = (5 × (C mod 4) + 2) mod 7</code>
+          <code class="equation">D = (century anchor + y + floor(y / 4)) mod 7</code>
+          <p><em>D</em> is the weekday number shared by that year’s month anchors.</p>
+        </article>
+        <article class="formula-card">
+          <p class="formula-step">Stage 2 · Date offset</p>
+          <h3>Count from a month anchor</h3>
+          <p>Let <em>a</em> be the month’s anchor date and <em>d</em> the requested day.</p>
+          <code class="equation">Weekday = (D + d − a) mod 7</code>
+          <p>Each month anchor falls on weekday <em>D</em>. The difference <em>d − a</em> moves forward or backward to the requested date.</p>
+        </article>
+      </div>
+      <div class="weekday-key">Weekday numbers: 0 Sunday · 1 Monday · 2 Tuesday · 3 Wednesday · 4 Thursday · 5 Friday · 6 Saturday</div>
+      <div class="leap-note">
+        <p><strong>Leap years:</strong> A Gregorian year is divisible by 4, except century years, which must also be divisible by 400. January and February anchors adjust for leap years; the other month anchors stay fixed. The code adds 28 before the final modulo so the weekday result is non-negative, including dates near the start of February.</p>
+      </div>
+    </section>
+
+    <section class="plain-language" aria-labelledby="plain-language-heading">
+      <h2 id="plain-language-heading">The simple idea</h2>
+      <p class="plain-language-intro">Think of the weekdays as a loop that repeats every seven days. The algorithm finds a weekday already known for a nearby date, then counts the difference.</p>
+      <div class="plain-steps">
+        <div class="plain-step">
+          <strong>1. Find the year’s special weekday</strong>
+          <p>Every year has a weekday called Doomsday. A few memorable dates in every month land on it.</p>
+        </div>
+        <div class="plain-step">
+          <strong>2. Pick a date you know</strong>
+          <p>For example, June 6 is one of June’s memorable dates, so it shares that year’s Doomsday.</p>
+        </div>
+        <div class="plain-step">
+          <strong>3. Count to your date</strong>
+          <p>Move forward or backward through the week. After seven days, the weekday starts repeating.</p>
+        </div>
+      </div>
+      <p class="plain-example">Example: June 6, 2024 was Thursday. June 15 is nine days later—one full week and two more days—so it was Saturday.</p>
+    </section>
+
+    <section aria-labelledby="steps-heading">
+      <h2 id="steps-heading">The algorithm, step by step</h2>
+      <ol>
+        <li><strong>Find the year’s Doomsday.</strong> The century gives a starting weekday. Add the last two digits of the year and one leap year for every four years in that pair.</li>
+        <li><strong>Choose a month anchor.</strong> Each month has a memorable date that lands on that year’s Doomsday. For example, 4/4, 6/6, 8/8, 10/10, and 12/12 are anchors. January uses the 3rd (4th in leap years), and February uses the 28th (29th in leap years).</li>
+        <li><strong>Count the difference.</strong> Move from the month’s anchor date to the date you want. Weekdays repeat every seven days, so take the result modulo 7.</li>
+      </ol>
+      <div class="example">
+        <p><strong>Example: June 15, 2024.</strong> The 2024 Doomsday is Thursday, and June 6 is a June anchor. June 15 is nine days later; nine days is one week plus two days, so the date is Saturday.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="javascript-heading">
+      <h2 id="javascript-heading">JavaScript code</h2>
+      <div class="code-card">
+        <p class="code-title">JavaScript</p>
+        <pre><code>const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday",
+  "Thursday", "Friday", "Saturday"];
+const monthAnchors = [3, 28, 14, 4, 9, 6, 11, 8, 5, 10, 7, 12];
+
+function isLeapYear(year) {
+  return year % 4 === 0 &amp;&amp; (year % 100 !== 0 || year % 400 === 0);
+}
+
+function findWeekday(year, month, day) {
+  // month is 1-12; weekdays use Sunday = 0.
+  const century = Math.floor(year / 100);
+  const yearOfCentury = year % 100;
+  const centuryAnchor = (5 * (century % 4) + 2) % 7;
+  const yearDoomsday =
+    (centuryAnchor + yearOfCentury + Math.floor(yearOfCentury / 4)) % 7;
+
+  const leapYear = isLeapYear(year);
+  const anchorDate = month === 1 ? (leapYear ? 4 : 3)
+    : month === 2 ? (leapYear ? 29 : 28)
+    : monthAnchors[month - 1];
+  const weekday = (yearDoomsday + day - anchorDate + 28) % 7;
+
+  return weekdays[weekday];
+}
+
+console.log(findWeekday(2024, 6, 15)); // Saturday</code></pre>
+      </div>
+    </section>
+
+    <section aria-labelledby="cpp-heading">
+      <h2 id="cpp-heading">C++ code</h2>
+      <div class="code-card">
+        <p class="code-title">C++17</p>
+        <pre><code>#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+bool isLeapYear(int year) {
+    return year % 4 == 0 &amp;&amp; (year % 100 != 0 || year % 400 == 0);
+}
+
+int findWeekday(int year, int month, int day) {
+    // month is 1-12; weekdays use Sunday = 0.
+    constexpr std::array&lt;int, 12&gt; monthAnchors{
+        3, 28, 14, 4, 9, 6, 11, 8, 5, 10, 7, 12
+    };
+    const int century = year / 100;
+    const int yearOfCentury = year % 100;
+    const int centuryAnchor = (5 * (century % 4) + 2) % 7;
+    const int yearDoomsday =
+        (centuryAnchor + yearOfCentury + yearOfCentury / 4) % 7;
+
+    int anchorDate = monthAnchors[month - 1];
+    if (month == 1) anchorDate = isLeapYear(year) ? 4 : 3;
+    if (month == 2) anchorDate = isLeapYear(year) ? 29 : 28;
+
+    return (yearDoomsday + day - anchorDate + 28) % 7;
+}
+
+int main() {
+    constexpr std::array&lt;const char*, 7&gt; weekdays{
+        "Sunday", "Monday", "Tuesday", "Wednesday",
+        "Thursday", "Friday", "Saturday"
+    };
+    int year, month, day;
+    std::cout &lt;&lt; "Enter year, month, and day: ";
+    std::cin &gt;&gt; year &gt;&gt; month &gt;&gt; day;
+    std::cout &lt;&lt; weekdays[findWeekday(year, month, day)] &lt;&lt; '\n';
+}</code></pre>
+      </div>
+      <p>These examples expect a valid Gregorian date, with the month entered as a number from 1 to 12.</p>
+    </section>
+
+    <footer>Executed by Sumit Bagate</footer>
+  </main>
+</body>
+</html>
