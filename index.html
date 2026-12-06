@@ -35,6 +35,7 @@
       border-radius: 24px;
       background: rgba(255, 254, 250, .88);
       box-shadow: 0 24px 70px rgba(43, 48, 37, .1);
+      animation: card-enter .7s cubic-bezier(.2, .75, .3, 1) both;
     }
 
     .eyebrow {
@@ -53,6 +54,7 @@
       font-weight: 500;
       letter-spacing: -.055em;
       line-height: 1;
+      animation: title-enter .65s .12s both;
     }
 
     .intro {
@@ -99,13 +101,16 @@
       color: white;
       cursor: pointer;
       font-weight: 650;
-      transition: background .2s, transform .2s;
+      transition: background .2s, transform .2s, box-shadow .2s;
     }
 
     button:hover {
-      transform: translateY(-1px);
+      transform: translateY(-2px);
       background: #40573a;
+      box-shadow: 0 5px 12px rgba(64, 87, 58, .2);
     }
+
+    button:active { transform: translateY(0) scale(.98); }
 
     .result {
       min-height: 112px;
@@ -116,6 +121,8 @@
     }
 
     .result[hidden] { display: none; }
+
+    .result:not([hidden]) { animation: result-enter .4s ease-out both; }
 
     .result-day {
       display: block;
@@ -141,9 +148,32 @@
       line-height: 1.5;
     }
 
+    @keyframes card-enter {
+      from { opacity: 0; transform: translateY(16px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes title-enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes result-enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     @media (max-width: 420px) {
       form { grid-template-columns: 1fr; }
       label { grid-column: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
